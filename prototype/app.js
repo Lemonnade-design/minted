@@ -2295,8 +2295,11 @@ setTimeout(()=>applyPresentationDefaults(),0);
  $$('#device .lsh').forEach(e=>slide(e,'sheet'));$$('#device .lsh-bg').forEach(e=>slide(e,'scrim'));slide(document.getElementById('fq'),'page');})();
 
 /* --- L3 Actionbar (Figma "L3: Actionbar" 4543:65480; centred = isCenterd=True 5579:1794): one <header class="ab"> per
-   screen on top of its .fixed.top. The Figma bar pieces it replaces get .ab-x (hidden, still updated by the code above). --- */
-(()=>{const I=n=>`<i class="ab-i" data-i="${n}" aria-hidden="true"></i>`;
+   screen on top of its .fixed.top. The Figma bar pieces it replaces get .ab-x (hidden, still updated by the code above).
+   OFF (user, 2026-11-28): headers must match the shared prototype artifact, so each screen keeps its own Figma bar.
+   Set AB_ON to true to bring the L3 Actionbar back. --- */
+const AB_ON=false;document.documentElement.classList.toggle('ab-on',AB_ON);
+AB_ON&&(()=>{const I=n=>`<i class="ab-i" data-i="${n}" aria-hidden="true"></i>`;
  const BACK=`<button type="button" class="ab-back" data-to="back" aria-label="Back">${I('back')}</button>`;
  const ACT=(n,to,l)=>`<button type="button" class="l3-btn" data-variant="tertiary" data-size="sm" data-to="${to}" aria-label="${l}">${I(n)}</button>`;
  const SEARCH=ACT('search','s02','Search'),WALLET=ACT('wallet','s09','Wallet');
