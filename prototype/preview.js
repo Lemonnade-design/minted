@@ -7,6 +7,7 @@
  * them in #auth); they open through authShow() and are listed as au-* ids.
  */
 (() => {
+  const SELF = document.currentScript.src // this file's address: one-inspect.js sits beside it
   // Sign-in steps: [panel id, name, app.js step]
   const AUTH = [['au-splash', 'Splash', 'splash'], ['au-login', 'Sign in', 'login'], ['au-tnc', 'Terms & consent', 'tnc'],
     ['au-otp', 'OTP', 'otp2'], ['au-bio', 'Biometrics', 'bio'], ['au-pin', 'PIN · returning user', 'pin']]
@@ -72,15 +73,19 @@
   const chev = '<span class="pv-chev"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'
   const sun = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
   const moon = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg>'
+  const inspectIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6M4 4v6M20 4h-6M20 4v6M4 20h6M4 20v-6"/><path d="m13 13 7 7M13 13v5M13 13h5"/></svg>'
   const panel = document.createElement('aside')
   panel.className = 'pv-panel'
   panel.setAttribute('aria-label', 'Flows and screens')
   panel.innerHTML = `
     <header class="pv-head">
       <div><h1 class="pv-title">Minted</h1><p class="pv-desc">Every flow of Minted — US stocks, ETFs and perps.</p></div>
-      <div class="pv-seg pv-modes" role="radiogroup" aria-label="Mode">
-        <button type="button" role="radio" aria-label="Light" data-mode="light">${sun}</button>
-        <button type="button" role="radio" aria-label="Dark" data-mode="dark">${moon}</button>
+      <div class="pv-tools">
+        <div class="pv-seg"><button type="button" class="pv-inspect" aria-pressed="false" aria-label="Inspect (I)" title="Inspect spacing (I)">${inspectIcon}</button></div>
+        <div class="pv-seg pv-modes" role="radiogroup" aria-label="Mode">
+          <button type="button" role="radio" aria-label="Light" data-mode="light">${sun}</button>
+          <button type="button" role="radio" aria-label="Dark" data-mode="dark">${moon}</button>
+        </div>
       </div>
     </header>
     <div class="pv-seg pv-views" role="radiogroup" aria-label="View">
@@ -107,6 +112,7 @@
     }
     const it = e.target.closest('.pv-item')
     if (it) { setView('phone'); open(it.dataset.id); return }
+    if (e.target.closest('.pv-inspect')) { if (window.OneInspect) window.OneInspect.toggle(); return }
     const m = e.target.closest('button[data-mode]')
     if (m) { const a = $(`#modes [data-appearance="${m.dataset.mode}"]`); if (a) a.click(); return }
     const v = e.target.closest('button[data-view]')
@@ -275,4 +281,14 @@
       document.addEventListener('visibilitychange', check)
     }
   }
+
+  // ---- Inspect (One Inspect, from the Lemonn playground — ONE-INSPECT.md): point at anything in the phone to read its
+  // size, padding and margin; click to pin it, then point at another element for the distance between the two. I or the
+  // panel's Inspect button; Esc twice turns it off. Sizes are the phone's own px, also while the mockup is scaled.
+  // The prototype's invisible tap hotspots (.hs) sit on top of the content, so they let the pointer through while it's on.
+  const inspectBtn = $('.pv-inspect', panel)
+  import(new URL('one-inspect.js', SELF).href).then(({ OneInspect }) => {
+    OneInspect.init({ root: '#device', ignore: '.pv-panel, #settings', shortcut: 'I' })
+    OneInspect.onChange((on) => { inspectBtn.setAttribute('aria-pressed', on); root.classList.toggle('pv-inspecting', on) })
+  })
 })()

@@ -206,6 +206,13 @@ html.pv #settings > #list {
 
 .pv-modes button { width: 32px; height: 28px; padding: 0; }
 
+/* Inspect switch beside Light / Dark: lit while inspecting. */
+.pv-tools { display: flex; flex: none; gap: 8px; }
+.pv-inspect { width: 32px; height: 28px; padding: 0; }
+.pv-seg .pv-inspect[aria-pressed='true'] { background: var(--pv-inv-bg); color: var(--pv-inv-text); }
+/* While inspecting, the prototype's invisible tap hotspots let the pointer reach the content under them. */
+.pv-inspecting #device .hs { pointer-events: none !important; }
+
 .pv-views { margin: 0 16px; }
 
 .pv-views button {
